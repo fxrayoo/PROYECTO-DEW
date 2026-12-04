@@ -31,6 +31,27 @@ export class UIManager {
         const fecha = new Date(this.fechaInput.value);
         this.contador++;
         const sesion = new Sesion(this.contador, artista, servicio, horas, fecha, "pendiente");
+        this.agregarSesion(sesion);
         this.formSesion.reset();
+    }
+    agregarSesion(sesion) {
+        const fila = document.createElement("tr");
+        fila.dataset.id = String(sesion.id);
+        const celdaArtista = document.createElement("td");
+        celdaArtista.textContent = sesion.artista;
+        const celdaServicio = document.createElement("td");
+        celdaServicio.textContent = sesion.servicio;
+        const celdaHoras = document.createElement("td");
+        celdaHoras.textContent = String(sesion.horas);
+        const celdaFecha = document.createElement("td");
+        celdaFecha.textContent = sesion.fecha.toLocaleDateString();
+        const celdaEstado = document.createElement("td");
+        celdaEstado.textContent = sesion.estado;
+        fila.appendChild(celdaArtista);
+        fila.appendChild(celdaServicio);
+        fila.appendChild(celdaHoras);
+        fila.appendChild(celdaFecha);
+        fila.appendChild(celdaEstado);
+        this.cuerpoTabla.appendChild(fila);
     }
 }
