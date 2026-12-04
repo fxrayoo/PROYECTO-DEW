@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Estudio - Gestor de sesiones</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <h1>Mi Estudio</h1>
+    <p>Gestor de sesiones de grabación, mezcla y máster</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Nueva sesión</h2>
+
+      <div id="avisoSeguridad" class="aviso"></div>
+
+      <form id="formSesion" novalidate>
+        <label for="artista">Artista / Grupo:</label>
+        <input type="text" id="artista">
+        <span class="error" id="errorArtista"></span>
+
+        <label for="servicio">Servicio:</label>
+        <select id="servicio">
+          <option value="">-- Elige un servicio --</option>
+          <option value="Grabación">Grabación</option>
+          <option value="Mezcla">Mezcla</option>
+          <option value="Máster">Máster</option>
+        </select>
+        <span class="error" id="errorServicio"></span>
+
+        <label for="horas">Horas:</label>
+        <input type="number" id="horas">
+        <span class="error" id="errorHoras"></span>
+
+        <label for="fecha">Fecha:</label>
+        <input type="date" id="fecha">
+        <span class="error" id="errorFecha"></span>
+
+        <button type="submit">Añadir sesión</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Sesiones</h2>
+
+      <label for="buscador">Buscar artista:</label>
+      <input type="text" id="buscador">
+      <p>Sesiones visibles: <span id="contador">0</span></p>
+
+      <table id="tablaSesiones">
+        <thead>
+          <tr>
+            <th>Artista</th>
+            <th>Servicio</th>
+            <th>Horas</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Sesiones por servicio</h2>
+      <canvas id="grafica" width="400" height="250"></canvas>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
