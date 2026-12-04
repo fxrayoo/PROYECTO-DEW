@@ -1,4 +1,4 @@
-export class sesion {
+export class Sesion {
     readonly id: number;
     private _artista: string;
     private _servicio: string;
