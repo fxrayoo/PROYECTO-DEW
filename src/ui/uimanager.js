@@ -1,6 +1,7 @@
-//importamos las clases sesion y gestorregistros
+//importamos las clases sesion, gestorregistros y chartmanager
 import { Sesion } from "../modelos/sesion.js";
 import { GestorRegistros } from "../servicios/gestorregistros.js";
+import { ChartManager } from "../ui/chartmanager.js";
 // Esta clase va diciendo como tiene que funcionar la interfaz
 export class UIManager {
     formSesion;
@@ -13,7 +14,8 @@ export class UIManager {
     gestorRegistros;
     buscador;
     contadorVisible;
-    // El constructor coge los elementos del HTML, pone el contador a 0, crea el gestor e inicia los eventos    
+    grafica;
+    // El constructor coge los elementos del HTML, pone el contador a 0, crea el gestor y la grafica e inicia los eventos    
     constructor() {
         this.formSesion = document.getElementById("formSesion");
         this.artistaInput = document.getElementById("artista");
@@ -25,6 +27,7 @@ export class UIManager {
         this.gestorRegistros = new GestorRegistros();
         this.buscador = document.getElementById("buscador");
         this.contadorVisible = document.getElementById("contador");
+        this.grafica = new ChartManager();
         // Iniciamos los eventos de la interfaz
         this.iniciarEventos();
     }
@@ -54,6 +57,7 @@ export class UIManager {
         this.agregarSesion(sesion);
         this.gestorRegistros.agregar(sesion);
         this.filtrarSesiones(); // Llamamos a filtrarSesiones para que se actualice el contador de sesiones visibles
+        this.actualizarGrafica(); // Esto hace que se actualize la gráfica
         // Reiniciamos el formulario para que los inputs queden vacios
         this.formSesion.reset();
     }
@@ -93,6 +97,7 @@ export class UIManager {
             self.gestorRegistros.eliminar(sesion.id);
             fila.remove();
             self.filtrarSesiones();
+            self.actualizarGrafica(); // se actualiza la grafica al borrar una sesión
         });
         // Agregamos las celdas a la fila y la fila al cuerpo de la tabla
         fila.appendChild(celdaArtista);
@@ -134,5 +139,12 @@ export class UIManager {
         }
         // pongamos el numero en el contador
         this.contadorVisible.textContent = String(visibles);
+    }
+    // Contamos cuantas sesiones hay de cada servicio con el gestor y se lo pasamos a la grafica para que se actualice
+    actualizarGrafica() {
+        const grabacion = this.gestorRegistros.contarPorServicio("Grabación");
+        const mezcla = this.gestorRegistros.contarPorServicio("Mezcla");
+        const master = this.gestorRegistros.contarPorServicio("Máster");
+        this.grafica.actualizar(grabacion, mezcla, master);
     }
 }
