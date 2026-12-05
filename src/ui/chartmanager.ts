@@ -1,4 +1,4 @@
-// Importamos laclase Chart
+// Importamos laclase Chart para que ts sepa los tipos. Este, viene del CDN que está en el index.html
 import type {
     Chart as TipoChart
 }

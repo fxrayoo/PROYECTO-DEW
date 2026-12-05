@@ -30,6 +30,10 @@ export class UIManager {
     private buscador: HTMLInputElement;
     private contadorVisible: HTMLSpanElement;
     private grafica: ChartManager;
+    private errorArtista: HTMLSpanElement;
+    private errorServicio: HTMLSpanElement;
+    private errorHoras: HTMLSpanElement;
+    private errorFecha: HTMLSpanElement;
 
     // El constructor coge los elementos del HTML, pone el contador a 0, crea el gestor y la grafica e inicia los eventos    
     constructor() {
@@ -44,6 +48,10 @@ export class UIManager {
         this.buscador = document.getElementById("buscador") as HTMLInputElement;
         this.contadorVisible = document.getElementById("contador") as HTMLSpanElement;
         this.grafica = new ChartManager();
+        this.errorArtista = document.getElementById("errorArtista") as HTMLSpanElement;
+        this.errorServicio = document.getElementById("errorServicio") as HTMLSpanElement;
+        this.errorHoras = document.getElementById("errorHoras") as HTMLSpanElement;
+        this.errorFecha = document.getElementById("errorFecha") as HTMLSpanElement;
 
         // Iniciamos los eventos de la interfaz
         this.iniciarEventos();
@@ -68,6 +76,17 @@ export class UIManager {
         private onsubmit(e: SubmitEvent): void {
             e.preventDefault();
 
+            /* Esto lo usamos para qie pueda comprobar y validar correctamente antes de hacer  nada y si da fallo hace el return.
+            Usamos "textContent" en vez de alert.*/
+            const okArtista: boolean = this.validarArtista();
+            const okServicio: boolean = this.validarServicio();
+            const okHoras: boolean = this.validarHoras();
+            const okFecha: boolean = this.validarFecha();
+
+            if (!okArtista || !okServicio || !okHoras || !okFecha) {
+                return;
+            }
+
             // Ponemos los valores de los inputs en las variables
             const artista = this.artistaInput.value;
             const servicio = this.servicioSelect.value;
@@ -87,7 +106,6 @@ export class UIManager {
             // Reiniciamos el formulario para que los inputs queden vacios
             this.formSesion.reset();
         }
-
 
         // Esto es para agregar una sesion en la tabla, creamos una fila con los valores de la sesion
         private agregarSesion(sesion:Sesion): void {
@@ -124,6 +142,9 @@ export class UIManager {
                 } else {
                     sesion.estado = "pendiente";
                 }
+
+                // Esto nos mostrará el estado actualizado
+                celdaEstado.textContent  = sesion.estado;
             });
 
             // Agregamos este evento al eliminar para que borre la sesion de la tabla y del gestor de registros, usamos self para que se pueda usar this dentro del evento.
@@ -148,6 +169,7 @@ export class UIManager {
             // Metemos la fila en el tbody para que se vea en la página
             this.cuerpoTabla.appendChild(fila);
         }
+
 
         // Este método lo que hace es ocultar las filas que no coinciden con lo escrito y actualiza el contador
         private filtrarSesiones(): void {
@@ -192,4 +214,60 @@ export class UIManager {
             this.grafica.actualizar(grabacion, mezcla, master);
         }
         
+        // En caso de que esté vacío o no cumple bien el campo de letras salta error
+        private validarArtista(): boolean {
+            const valor = this.artistaInput.value.trim();
+            
+            if  (valor === "") {
+                this.errorArtista.textContent = "El artista es obligatorio";
+                return false;
+            }
+
+            if (valor.length < 2 || valor.length > 40) {
+                this.errorArtista.textContent = "El artista tiene que tener entre 2 y 40 letras";
+                return false;
+            }
+
+            this.errorArtista.textContent = "";
+            return true;
+        }
+
+        // Le pedimos que no deje vacío este campo
+        private validarServicio(): boolean {
+            if (this.servicioSelect.value === "") {
+                this.errorServicio.textContent = "Elige un servicio";
+                return false;
+            }
+            
+            this.errorServicio.textContent = "";
+            return true;
+        }
+
+        // Aquí exijimos las horas entre 1 y 12h
+        private validarHoras(): boolean {
+            if (this.horasInput.value === "") {
+                this.errorHoras.textContent = "Las horas son obligatorias";
+                return false;
+            }
+
+            const horas = parseFloat(this.horasInput.value);
+            if (horas < 1 || horas > 12) {
+                this.errorHoras.textContent = "Las horas tienen que estar entre 1 y 12";
+                return false;
+            }
+
+            this.errorHoras.textContent = "";
+            return true;
+        }
+
+        // Deberá el usuario poner una fecha
+        private validarFecha(): boolean {
+            if (this.fechaInput.value === "") {
+                this.errorFecha.textContent = "Elija una fecha";
+                return false;
+            }
+
+            this.errorFecha.textContent = "";
+            return true;
+        }
     }

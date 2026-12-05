@@ -15,6 +15,10 @@ export class UIManager {
     buscador;
     contadorVisible;
     grafica;
+    errorArtista;
+    errorServicio;
+    errorHoras;
+    errorFecha;
     // El constructor coge los elementos del HTML, pone el contador a 0, crea el gestor y la grafica e inicia los eventos    
     constructor() {
         this.formSesion = document.getElementById("formSesion");
@@ -28,6 +32,10 @@ export class UIManager {
         this.buscador = document.getElementById("buscador");
         this.contadorVisible = document.getElementById("contador");
         this.grafica = new ChartManager();
+        this.errorArtista = document.getElementById("errorArtista");
+        this.errorServicio = document.getElementById("errorServicio");
+        this.errorHoras = document.getElementById("errorHoras");
+        this.errorFecha = document.getElementById("errorFecha");
         // Iniciamos los eventos de la interfaz
         this.iniciarEventos();
     }
@@ -46,6 +54,15 @@ export class UIManager {
     // Explicamos como debe funcionar el evento submit
     onsubmit(e) {
         e.preventDefault();
+        /* Esto lo usamos para qie pueda comprobar y validar correctamente antes de hacer  nada y si da fallo hace el return.
+        Usamos "textContent" en vez de alert.*/
+        const okArtista = this.validarArtista();
+        const okServicio = this.validarServicio();
+        const okHoras = this.validarHoras();
+        const okFecha = this.validarFecha();
+        if (!okArtista || !okServicio || !okHoras || !okFecha) {
+            return;
+        }
         // Ponemos los valores de los inputs en las variables
         const artista = this.artistaInput.value;
         const servicio = this.servicioSelect.value;
@@ -90,6 +107,8 @@ export class UIManager {
             else {
                 sesion.estado = "pendiente";
             }
+            // Esto nos mostrará el estado actualizado
+            celdaEstado.textContent = sesion.estado;
         });
         // Agregamos este evento al eliminar para que borre la sesion de la tabla y del gestor de registros, usamos self para que se pueda usar this dentro del evento.
         const self = this;
@@ -146,5 +165,51 @@ export class UIManager {
         const mezcla = this.gestorRegistros.contarPorServicio("Mezcla");
         const master = this.gestorRegistros.contarPorServicio("Máster");
         this.grafica.actualizar(grabacion, mezcla, master);
+    }
+    // En caso de que esté vacío o no cumple bien el campo de letras salta error
+    validarArtista() {
+        const valor = this.artistaInput.value.trim();
+        if (valor === "") {
+            this.errorArtista.textContent = "El artista es obligatorio";
+            return false;
+        }
+        if (valor.length < 2 || valor.length > 40) {
+            this.errorArtista.textContent = "El artista tiene que tener entre 2 y 40 letras";
+            return false;
+        }
+        this.errorArtista.textContent = "";
+        return true;
+    }
+    // Le pedimos que no deje vacío este campo
+    validarServicio() {
+        if (this.servicioSelect.value === "") {
+            this.errorServicio.textContent = "Elige un servicio";
+            return false;
+        }
+        this.errorServicio.textContent = "";
+        return true;
+    }
+    // Aquí exijimos las horas entre 1 y 12h
+    validarHoras() {
+        if (this.horasInput.value === "") {
+            this.errorHoras.textContent = "Las horas son obligatorias";
+            return false;
+        }
+        const horas = parseFloat(this.horasInput.value);
+        if (horas < 1 || horas > 12) {
+            this.errorHoras.textContent = "Las horas tienen que estar entre 1 y 12";
+            return false;
+        }
+        this.errorHoras.textContent = "";
+        return true;
+    }
+    // Deberá el usuario poner una fecha
+    validarFecha() {
+        if (this.fechaInput.value === "") {
+            this.errorFecha.textContent = "Elija una fecha";
+            return false;
+        }
+        this.errorFecha.textContent = "";
+        return true;
     }
 }
