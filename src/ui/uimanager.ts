@@ -21,6 +21,9 @@ export class UIManager {
     private cuerpoTabla: HTMLTableSectionElement;
     private contador: number;
     private gestorRegistros: GestorRegistros;
+    private buscador: HTMLInputElement;
+    private contadorVisible: HTMLSpanElement;
+    
 
     // El constructor coge los elementos del HTML, pone el contador a 0, crea el gestor e inicia los eventos    
     constructor() {
@@ -32,6 +35,8 @@ export class UIManager {
         this.cuerpoTabla = document.getElementById("cuerpoTabla") as HTMLTableSectionElement;
         this.contador = 0;
         this.gestorRegistros = new GestorRegistros();
+        this.buscador = document.getElementById("buscador") as HTMLInputElement;
+        this.contadorVisible = document.getElementById("contador") as HTMLSpanElement;
 
         // Iniciamos los eventos de la interfaz
         this.iniciarEventos();
@@ -44,6 +49,11 @@ export class UIManager {
         //Primero decimos que el evento submit va a llammar a la funcion de onsubmit  y le pasamos el evento submit
         this.formSesion.addEventListener("submit", function (e: SubmitEvent) {
             self.onsubmit(e);
+        });
+
+        // Esto sirve para el evento buscador pueda filtrar
+        this.buscador.addEventListener("input", function () {
+            self.filtrarSesiones();
         });
         }
 
@@ -62,6 +72,9 @@ export class UIManager {
             const sesion = new Sesion(this.contador, artista, servicio, horas, fecha, "pendiente");
             this.agregarSesion(sesion);
             this.gestorRegistros.agregar(sesion);
+            this.filtrarSesiones(); // Llamamos a filtrarSesiones para que se actualice el contador de sesiones visibles
+
+
 
             // Reiniciamos el formulario para que los inputs queden vacios
             this.formSesion.reset();
@@ -110,8 +123,9 @@ export class UIManager {
             botonEliminar.addEventListener("click", function () {
                 self.gestorRegistros.eliminar(sesion.id);
                 fila.remove();
+                self.filtrarSesiones();
             });
-            
+
             // Agregamos las celdas a la fila y la fila al cuerpo de la tabla
             fila.appendChild(celdaArtista);
             fila.appendChild(celdaServicio);
@@ -124,5 +138,40 @@ export class UIManager {
 
             // Metemos la fila en el tbody para que se vea en la página
             this.cuerpoTabla.appendChild(fila);
+        }
+
+        // Este método lo que hace es ocultar las filas que no coinciden con lo escrito y actualiza el contador
+        private filtrarSesiones(): void {
+            const escrito = this.buscador.value;
+            const texto = escrito.toLowerCase();
+
+            const filas = this.cuerpoTabla.querySelectorAll("tr");
+
+            for (let i = 0; i < filas.length; i++) {
+                const celda = filas[i].cells[0];
+                const textoCelda = celda.textContent;
+                const artista = textoCelda.toLowerCase();
+
+                // miramos si el artista contiene lo que he escrito
+                const coincide = artista.includes(texto);
+
+                // si el buscador esta vacio o coincide enseño la fila, si no, se oculta
+                if (texto === "" || coincide === true) {
+                    filas[i].style.display = "";
+                } else {
+                    filas[i].style.display = "none";
+                }
+            }
+
+            // contamos cuantas filas se ven
+            let visibles = 0;
+            for (let i = 0; i < filas.length; i++) {
+                if (filas[i].style.display !== "none") {
+                    visibles++;
+                }
+            }
+
+            // pongamos el numero en el contador
+            this.contadorVisible.textContent = String(visibles);
         }
     }
