@@ -2,6 +2,7 @@
 import { Sesion } from "../modelos/sesion.js";
 import { GestorRegistros } from "../servicios/gestorregistros.js";
 import { ChartManager } from "../ui/chartmanager.js";
+import { Sanitizer } from "../servicios/sanitizer.js";
 // Esta clase va diciendo como tiene que funcionar la interfaz
 export class UIManager {
     formSesion;
@@ -19,6 +20,7 @@ export class UIManager {
     errorServicio;
     errorHoras;
     errorFecha;
+    avisoInyeccion;
     // El constructor coge los elementos del HTML, pone el contador a 0, crea el gestor y la grafica e inicia los eventos    
     constructor() {
         this.formSesion = document.getElementById("formSesion");
@@ -36,6 +38,7 @@ export class UIManager {
         this.errorServicio = document.getElementById("errorServicio");
         this.errorHoras = document.getElementById("errorHoras");
         this.errorFecha = document.getElementById("errorFecha");
+        this.avisoInyeccion = document.getElementById("avisoInyeccion");
         // Iniciamos los eventos de la interfaz
         this.iniciarEventos();
     }
@@ -54,6 +57,17 @@ export class UIManager {
     // Explicamos como debe funcionar el evento submit
     onsubmit(e) {
         e.preventDefault();
+        // Antes de validar comprueba si hay algún intento de inyección y manda un aviso
+        const textoArtista = this.artistaInput.value;
+        if (!Sanitizer.limpiarEntrada(textoArtista)) {
+            this.avisoInyeccion.textContent = "Código detectado";
+            return;
+        }
+        if (!Sanitizer.comprobarSQL(textoArtista)) {
+            this.avisoInyeccion.textContent = "Inyeccion SQL detectado";
+            return;
+        }
+        this.avisoInyeccion.textContent = "";
         /* Esto lo usamos para qie pueda comprobar y validar correctamente antes de hacer  nada y si da fallo hace el return.
         Usamos "textContent" en vez de alert.*/
         const okArtista = this.validarArtista();
